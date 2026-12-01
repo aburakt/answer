@@ -48,31 +48,32 @@
   --ib-tag-bg: rgba(194, 156, 90, 0.18);
   --ib-tag-bg-hover: rgba(194, 156, 90, 0.3);
   --ib-tag-color: #ecdcbd;
-  // Koyu tema gri değil lacivert (giris'teki zemin tonları).
-  --ib-surface: #0d1f40;
+  // Koyu tema "Arduvaz": gri-mavi. giris'in zemin tonları (#081529) uzun metin
+  // okunan forumda fazla koyu bulundu.
+  --ib-surface: #273246;
   --ib-nav-active-bg: rgba(var(--ib-gold-rgb), 0.12);
-  --bs-body-bg: #081529;
-  --bs-body-bg-rgb: 8, 21, 41;
-  --bs-body-color: #dfe5f1;
-  --bs-body-color-rgb: 223, 229, 241;
-  --bs-secondary-bg: #16294f;
-  --bs-secondary-bg-rgb: 22, 41, 79;
-  --bs-tertiary-bg: #0f2145;
-  --bs-tertiary-bg-rgb: 15, 33, 69;
-  --bs-secondary-color: rgba(223, 229, 241, 0.72);
-  --bs-border-color: #22365f;
-  --bs-border-color-translucent: rgba(160, 180, 225, 0.18);
-  --an-e9ecef: #0f2145;
-  --an-pre: #0b1b38;
-  --an-gray-300: #0f2145;
-  --an-white: #050d1c;
+  --bs-body-bg: #1d2635;
+  --bs-body-bg-rgb: 29, 38, 53;
+  --bs-body-color: #e3e8f0;
+  --bs-body-color-rgb: 227, 232, 240;
+  --bs-secondary-bg: #323f57;
+  --bs-secondary-bg-rgb: 50, 63, 87;
+  --bs-tertiary-bg: #2c384e;
+  --bs-tertiary-bg-rgb: 44, 56, 78;
+  --bs-secondary-color: rgba(227, 232, 240, 0.74);
+  --bs-border-color: #43516b;
+  --bs-border-color-translucent: rgba(190, 202, 225, 0.2);
+  --an-e9ecef: #2c384e;
+  --an-pre: #172030;
+  --an-gray-300: #2c384e;
+  --an-white: #172030;
 }
 
 // Koyu temada bağlantı rengi: CustomizeTheme primary'den türetip sonradan
 // enjekte ettiği ton lacivert zeminde okunmuyor; `html` ile özgüllük artar.
 html:root[data-bs-theme='dark'] {
-  --bs-link-color: #9db4ee;
-  --bs-link-color-rgb: 157, 180, 238;
+  --bs-link-color: #9fb8ee;
+  --bs-link-color-rgb: 159, 184, 238;
   --bs-link-hover-color: #c3d2f6;
   --bs-link-hover-color-rgb: 195, 210, 246;
 }
@@ -386,7 +387,7 @@ html[data-bs-theme='dark'] .pagination {
 }
 
 :root[data-bs-theme='dark'] {
-  --ib-muted: #a3b0cb;
+  --ib-muted: #aeb8c9;
 }
 
 .text-secondary,
