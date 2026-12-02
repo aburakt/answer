@@ -21,16 +21,20 @@ import { FC, memo } from 'react';
 import { Outlet } from 'react-router-dom';
 
 import { SideNav } from '@/components';
+import useIbSideNav from '@/hooks/useIbSideNav';
 
 import '@/common/sideNavLayout.scss';
 
 const Index: FC = () => {
+  const { collapsed, toggle } = useIbSideNav();
   return (
     <div className="d-flex flex-fill">
       <div
-        className="position-sticky px-3 border-end py-4 d-none d-xl-block"
+        className={`position-sticky border-end py-4 d-none d-xl-block ${
+          collapsed ? 'ib-collapsed px-2' : 'px-3'
+        }`}
         id="pcSideNav">
-        <SideNav />
+        <SideNav collapsed={collapsed} onToggle={toggle} />
       </div>
       <div className="flex-fill w-100 d-flex flex-column">
         <div className="d-flex justify-content-center flex-grow-1 px-0 px-md-4">

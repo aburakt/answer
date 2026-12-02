@@ -28,16 +28,14 @@ import {
   QuestionList,
   HotQuestions,
   CustomSidebar,
+  Icon,
 } from '@/components';
-import {
-  siteInfoStore,
-  loggedUserInfoStore,
-  loginSettingStore,
-} from '@/stores';
+import { siteInfoStore, loggedUserInfoStore } from '@/stores';
 import { useQuestionList, useQuestionRecommendList } from '@/services';
 import * as Type from '@/common/interface';
 import { userCenter, floppyNavigation } from '@/utils';
 import { QUESTION_ORDER_KEYS } from '@/components/QuestionList';
+import IbLogo from '@/assets/images/ib-logo.svg';
 
 const Questions: FC = () => {
   const { t } = useTranslation('translation', { keyPrefix: 'question' });
@@ -64,7 +62,6 @@ const Questions: FC = () => {
     pageTitle = `${siteInfo.name}`;
     slogan = `${siteInfo.short_description}`;
   }
-  const { login: loginSetting } = loginSettingStore();
 
   usePageTags({ title: pageTitle, subtitle: slogan });
   return (
@@ -85,8 +82,17 @@ const Questions: FC = () => {
       <Col className="page-right-side mt-4 mt-xl-0">
         <CustomSidebar />
         {!loggedUser.username && (
-          <div className="card mb-4">
-            <div className="card-body">
+          // ib: giriş ekranındaki amblem; kayıt bağlantısı yok (kayıt kurum
+          // hesabıyla girişte kendiliğinden olur).
+          <div className="card mb-4 ib-welcome">
+            <div className="card-body text-center">
+              <img
+                src={IbLogo}
+                alt=""
+                width={72}
+                height={72}
+                className="mb-3"
+              />
               <h5 className="card-title">
                 {t2('website_welcome', {
                   site_name: siteInfo.name,
@@ -95,18 +101,11 @@ const Questions: FC = () => {
               <p className="card-text">{siteInfo.description}</p>
               <Link
                 to={userCenter.getLoginUrl()}
-                className="btn btn-primary"
+                className="btn btn-primary d-inline-flex align-items-center"
                 onClick={floppyNavigation.handleRouteLinkClick}>
-                {t('login', { keyPrefix: 'btns' })}
+                <Icon name="box-arrow-in-right" className="me-2 lh-1" />
+                <span>{t('login', { keyPrefix: 'btns' })}</span>
               </Link>
-              {loginSetting.allow_new_registrations ? (
-                <Link
-                  to={userCenter.getSignUpUrl()}
-                  className="btn btn-link ms-2"
-                  onClick={floppyNavigation.handleRouteLinkClick}>
-                  {t('signup', { keyPrefix: 'btns' })}
-                </Link>
-              ) : null}
             </div>
           </div>
         )}

@@ -266,12 +266,7 @@ func (us *UserExternalLoginService) registerNewUser(ctx context.Context,
 	}
 
 	if len(externalUserInfo.Avatar) > 0 {
-		avatarInfo := &schema.AvatarInfo{
-			Type:   constant.AvatarTypeCustom,
-			Custom: externalUserInfo.Avatar,
-		}
-		avatar, _ := json.Marshal(avatarInfo)
-		userInfo.Avatar = string(avatar)
+		userInfo.Avatar = ibAvatarJSON(externalUserInfo.Avatar)
 	}
 
 	userInfo.MailStatus = entity.EmailStatusToBeVerified
@@ -332,6 +327,19 @@ func (us *UserExternalLoginService) syncUsername(ctx context.Context, user *enti
 	}
 }
 
+// ibAvatarDefault must match AvatarDefault in plugins/ib-ldap/foto.go.
+const ibAvatarDefault = "ib:default"
+
+// ibAvatarJSON turns the avatar a connector returned into the stored form.
+func ibAvatarJSON(avatar string) string {
+	info := &schema.AvatarInfo{Type: constant.AvatarTypeCustom, Custom: avatar}
+	if avatar == ibAvatarDefault {
+		info = &schema.AvatarInfo{Type: constant.AvatarTypeDefault}
+	}
+	out, _ := json.Marshal(info)
+	return string(out)
+}
+
 func (us *UserExternalLoginService) activeUser(ctx context.Context, oldUserInfo *entity.User,
 	externalUserInfo *schema.ExternalLoginUserInfoCache) (
 	mailStatus int, err error) {
@@ -361,14 +369,13 @@ func (us *UserExternalLoginService) activeUser(ctx context.Context, oldUserInfo 
 	// ib: the avatar follows the connector too (upstream only fills an empty
 	// one). Users cannot change it, so every login refreshes it; a login without
 	// an avatar keeps the stored one.
+	// The connector answers ibAvatarDefault when the photo service is set up
+	// but has no picture for this user: the stored one (for example an upload
+	// carried over by the migration) is then replaced by the default avatar.
 	if len(externalUserInfo.Avatar) > 0 {
-		avatarInfo := &schema.AvatarInfo{
-			Type:   constant.AvatarTypeCustom,
-			Custom: externalUserInfo.Avatar,
-		}
-		avatar, _ := json.Marshal(avatarInfo)
-		if oldUserInfo.Avatar != string(avatar) {
-			oldUserInfo.Avatar = string(avatar)
+		avatar := ibAvatarJSON(externalUserInfo.Avatar)
+		if oldUserInfo.Avatar != avatar {
+			oldUserInfo.Avatar = avatar
 			err = us.userRepo.UpdateInfo(ctx, oldUserInfo)
 			if err != nil {
 				log.Error(err)

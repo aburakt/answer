@@ -514,3 +514,109 @@ html[data-bs-theme='dark'] .nav-pills {
     box-shadow: 0 0 0 1px rgba(var(--ib-gold-rgb), 0.35);
   }
 }
+
+// Soru listesi: her soru ayrı kart (ince çerçeve, aralıklı), liste zemini saydam.
+.ib-q-list {
+  gap: 0.75rem;
+  --bs-list-group-bg: transparent;
+
+  > .list-group-item.ib-q-card {
+    background: var(--ib-surface);
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius) !important;
+    box-shadow: 0 1px 2px rgba(var(--ib-navy-rgb), 0.05);
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--ib-surface);
+      border-color: rgba(var(--ib-gold-rgb), 0.7);
+      box-shadow: 0 2px 8px rgba(var(--ib-navy-rgb), 0.1);
+    }
+  }
+
+  // Sabitler satırı kart değil; kendi kartlarını taşır.
+  > .list-group-item.ib-pin-row,
+  > .list-group-item.ib-pin-item {
+    border: 0;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    padding-bottom: 0 !important;
+  }
+}
+
+// Sol menü: sabit durur, kendi içinde kaydırma çubuğu göstermez; daraltılınca
+// yalnız ikonlar kalır. Düğme menünün içinde olduğu için sayfa kayarken yer
+// değiştirmez, genişlik değişimi de içeriği zıplatmadan yumuşak geçer.
+#pcSideNav {
+  // Üst çubuk bu temada 68px; upstream'in 64px değeri kayarken menüyü (ve
+  // düğmeyi) 4px yukarı zıplatıyordu.
+  top: 68px;
+  height: calc(100vh - 68px);
+  overflow-x: hidden;
+  scrollbar-width: none;
+  transition: width 0.18s ease;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &.ib-collapsed {
+    width: 64px;
+  }
+}
+
+#sideNav {
+  .nav-link {
+    white-space: nowrap;
+  }
+
+  // Açık menüde düğmenin ikonu sağ kenarda, solunda küçük "Menüyü daralt" yazısı
+  // durur (dar halde yalnız ikon, ortalı).
+  .ib-side-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    border: 0;
+    background: transparent;
+    color: var(--bs-secondary-color);
+  }
+
+  &.ib-side-collapsed {
+    align-items: center;
+
+    .nav-link {
+      width: 44px;
+      height: 40px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ib-side-label {
+      display: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #pcSideNav {
+    transition: none;
+  }
+}
+
+// Profil resmi: kare olmayan fotoğraf (servisten gelen vesikalık gibi) "yumurta"
+// görünmesin diye en-boy oranı sabitlenir, resim daireyi doldurup ortadan kırpılır
+// ve flex satırlarında (üst çubuk) daralmaz.
+img.ib-avatar {
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center 20%;
+  flex: none;
+  border-radius: 50% !important;
+}

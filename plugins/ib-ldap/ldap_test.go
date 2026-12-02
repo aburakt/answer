@@ -413,18 +413,51 @@ func TestAvatarFromPhotoService(t *testing.T) {
 		t.Errorf("yanlış hash %d döndü", w.Code)
 	}
 
-	// Resmi olmayan sicil (404), resim olmayan yanıt ve kapalı ayar: boş yol.
-	if got := c.avatarFor(context.Background(), cfg, srv.URL+"/foto", "7654321"); got != "" {
+	// Servis ayarlıyken resmi olmayan sicil (404) ve resim olmayan yanıt:
+	// varsayılan avatar, yani eski resim silinir.
+	if got := c.avatarFor(context.Background(), cfg, srv.URL+"/foto", "7654321"); got != AvatarDefault {
 		t.Errorf("resmi olmayan sicilde yol = %q", got)
 	}
 	jsonSrv, _ := fakePhotos(t, []byte(`{"error":"yok"}`))
-	if got := c.avatarFor(context.Background(), cfg, jsonSrv.URL+"/foto", "1234567"); got != "" {
+	if got := c.avatarFor(context.Background(), cfg, jsonSrv.URL+"/foto", "1234567"); got != AvatarDefault {
 		t.Errorf("JSON hata yanıtında yol = %q", got)
 	}
+	// Servis ayarlı değilse kayıtlı resme dokunulmaz.
 	for _, base := range []string{"", "  ", "foto-servisi", "ftp://sunucu/foto", "https://www.gravatar.com/avatar/"} {
 		if got := c.avatarFor(context.Background(), cfg, base, "1234567"); got != "" {
 			t.Errorf("%q adresinde yol = %q", base, got)
 		}
+	}
+}
+
+// Servise ulaşılamazsa bir kez yeniden denenir; yine olmazsa daha önce alınmış
+// resim korunur, hiç alınmamışsa varsayılan avatara dönülür.
+func TestAvatarWhenPhotoServiceFails(t *testing.T) {
+	calls, failFirst := 0, 1
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		calls++
+		if calls <= failFirst {
+			w.WriteHeader(http.StatusBadGateway)
+			return
+		}
+		_, _ = w.Write(pngBytes)
+	}))
+	t.Cleanup(srv.Close)
+	c := New()
+	c.kv = memStore{}
+	cfg := Config{}.normalized()
+
+	path := c.avatarFor(context.Background(), cfg, srv.URL, "1234567")
+	if calls != 2 || !strings.HasPrefix(path, photoPath+"1234567-") {
+		t.Fatalf("ilk hatadan sonra yeniden denenmedi: %d istek, yol %q", calls, path)
+	}
+
+	failFirst = 1 << 30
+	if got := c.avatarFor(context.Background(), cfg, srv.URL, "1234567"); got != path {
+		t.Errorf("servis kapalıyken saklı resim korunmadı: %q", got)
+	}
+	if got := c.avatarFor(context.Background(), cfg, srv.URL, "7654321"); got != AvatarDefault {
+		t.Errorf("servis kapalı ve saklı resim yokken yol = %q", got)
 	}
 }
 
