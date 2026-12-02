@@ -573,10 +573,13 @@ html[data-bs-theme='dark'] .nav-pills {
     white-space: nowrap;
   }
 
-  // Düğme açık menüde sağ kenarda durur (dar halde ikonlarla ortalanır).
+  // Açık menüde düğmenin ikonu sağ kenarda, solunda küçük "Menüyü daralt" yazısı
+  // durur (dar halde yalnız ikon, ortalı).
   .ib-side-toggle {
-    width: auto;
-    align-self: flex-end;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     margin-bottom: 0.5rem;
     border: 0;
     background: transparent;
@@ -585,10 +588,6 @@ html[data-bs-theme='dark'] .nav-pills {
 
   &.ib-side-collapsed {
     align-items: center;
-
-    .ib-side-toggle {
-      align-self: center;
-    }
 
     .nav-link {
       width: 44px;

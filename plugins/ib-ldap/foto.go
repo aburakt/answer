@@ -46,11 +46,16 @@ import (
 // gönderilmez.
 //
 // Resim eklentinin KV deposunda durur ve fotoRoute ucundan sunulur; kullanıcı
-// kaydına yalnız o ucun yolu yazılır. Her girişte yeniden alınır, yani eski
-// sürümden kalan profil resminin yerine geçer.
+// kaydına yalnız o ucun yolu yazılır. Her girişte yeniden alınır ve eski
+// sürümden kalan profil resminin yerine geçer; kullanıcının resmi yoksa eski
+// resim de kaldırılır (bkz. avatarFor).
 const (
 	// PhotoBaseURLKey çekirdekteki connector_controller.go ile aynı olmalıdır.
 	PhotoBaseURLKey = "ib.photo_base_url"
+
+	// AvatarDefault "bu kullanıcının resmi yok, varsayılan avatara dön" demektir;
+	// çekirdekteki user_external_login_service.go ile aynı olmalıdır.
+	AvatarDefault = "ib:default"
 
 	photoTimeout  = 4 * time.Second
 	photoMaxBytes = 2 << 20
@@ -98,31 +103,71 @@ func photoURL(base, sicil string) string {
 	return strings.TrimRight(base, "/") + "/" + url.PathEscape(sicil)
 }
 
-// avatarFor resmi alır, saklar ve avatar yolunu döndürür. Resim yoksa ya da
-// alınamazsa boş döner: giriş bu yüzden asla başarısız olmaz, eski resim de
-// yerinde kalır.
+// avatarFor resmi alır, saklar ve avatar yolunu döndürür; giriş bu yüzden asla
+// başarısız olmaz. Servis ayarlıysa profil resmini her zaman o belirler:
+//
+//   - resim geldi: yeni yol;
+//   - servis "resim yok" dedi (404, boş ya da resim olmayan yanıt): AvatarDefault,
+//     yani eski sürümden kalan resim silinir, varsayılan avatar görünür;
+//   - servise ulaşılamadı (bir kez yeniden denenir): daha önce alınmış resim
+//     varsa o, yoksa yine AvatarDefault.
+//
+// Servis ayarlı değilse boş döner ve kayıtlı resme dokunulmaz.
 func (c *Connector) avatarFor(ctx context.Context, cfg Config, base, sicil string) string {
 	kv := c.operator()
 	target := photoURL(base, sicil)
-	if target == "" || kv == nil {
+	if target == "" || kv == nil || sicil == "" {
 		return ""
 	}
-	ctx, cancel := context.WithTimeout(ctx, photoTimeout)
-	defer cancel()
-	data, contentType, err := fetchPhoto(ctx, c.httpClient(cfg), target)
+	client := c.httpClient(cfg)
+	var (
+		data        []byte
+		contentType string
+		err         error
+	)
+	for attempt := 0; attempt < 2; attempt++ {
+		data, contentType, err = fetchOnce(ctx, client, target)
+		if err == nil || ctx.Err() != nil {
+			break
+		}
+	}
 	if err != nil {
 		log.Warnf("ib-ldap: %s için profil resmi alınamadı: %v", maskSicil(sicil), redact(err, sicil))
-		return ""
+		if path := c.storedPath(ctx, kv, sicil); path != "" {
+			return path
+		}
+		return AvatarDefault
 	}
 	if len(data) == 0 {
 		log.Infof("ib-ldap: %s için resim servisi resim döndürmedi", maskSicil(sicil))
-		return ""
+		return AvatarDefault
 	}
 	sum := sha256.Sum256(data)
 	photo := storedPhoto{Type: contentType, Hash: hex.EncodeToString(sum[:8]), Data: base64.StdEncoding.EncodeToString(data)}
 	value, _ := json.Marshal(photo)
 	if err := kv.Set(ctx, plugin.KVParams{Group: photoGroup, Key: sicil, Value: string(value)}); err != nil {
 		log.Warnf("ib-ldap: %s için profil resmi saklanamadı: %v", maskSicil(sicil), err)
+		if path := c.storedPath(ctx, kv, sicil); path != "" {
+			return path
+		}
+		return AvatarDefault
+	}
+	return photoPath + sicil + "-" + photo.Hash
+}
+
+// fetchOnce tek denemeyi kendi zaman aşımıyla yapar.
+func fetchOnce(ctx context.Context, client *http.Client, target string) ([]byte, string, error) {
+	ctx, cancel := context.WithTimeout(ctx, photoTimeout)
+	defer cancel()
+	return fetchPhoto(ctx, client, target)
+}
+
+// storedPath daha önce saklanmış resmin yolunu verir; yoksa boş.
+func (c *Connector) storedPath(ctx context.Context, kv photoStore, sicil string) string {
+	value, err := kv.Get(ctx, plugin.KVParams{Group: photoGroup, Key: sicil})
+	var photo storedPhoto
+	if err != nil || json.Unmarshal([]byte(value), &photo) != nil || photo.Hash == "" ||
+		!strings.HasPrefix(photo.Type, "image/") {
 		return ""
 	}
 	return photoPath + sicil + "-" + photo.Hash
@@ -253,7 +298,14 @@ func maskSicil(sicil string) string {
 // tutmuyorsa 404 döner, yani sicil bilmek resmi görmeye yetmez ve resim değişince
 // URL de değişir (tarayıcı önbelleği süresiz tutulabilir).
 func (c *Connector) handlePhoto(ctx *gin.Context) {
-	sicil, hash, ok := strings.Cut(ctx.Param("name"), "-")
+	// Hash hex olduğu için son "-" ayırıcıdır (sicilde "-" olsa da çalışır).
+	name := ctx.Param("name")
+	i := strings.LastIndex(name, "-")
+	ok := i > 0
+	var sicil, hash string
+	if ok {
+		sicil, hash = name[:i], name[i+1:]
+	}
 	kv := c.operator()
 	if !ok || kv == nil {
 		ctx.AbortWithStatus(http.StatusNotFound)

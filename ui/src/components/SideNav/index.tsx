@@ -76,6 +76,9 @@ const Index: FC<Props> = ({ collapsed = false, onToggle }) => {
           )}
           title={t(collapsed ? 'header.nav.expand' : 'header.nav.collapse')}
           onClick={onToggle}>
+          <span className="ib-side-label small">
+            {t('header.nav.collapse')}
+          </span>
           <Icon
             name={
               collapsed

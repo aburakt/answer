@@ -131,9 +131,12 @@ yeni imaj `docker compose up` ile değil, adım adım başlatılır.
   adresi" doluysa her girişte `GET <adres>/<sicil>` ile alınır (kimlik bilgisi
   gönderilmez). Yanıt ham resim, base64 metin ya da içinde base64 resim olan JSON
   olabilir. Resim eklentinin deposunda saklanır ve eski sürümden gelen profil
-  resminin yerine geçer. Resim alınamazsa giriş yine başarılıdır, eski resim
-  kalır; neden konteyner log'unda "profil resmi alınamadı" ya da "resim
-  döndürmedi" satırındadır. Adres boşsa ya da kurulumdan kalan gravatar.com
+  resminin yerine geçer. Servis kullanıcı için resim döndürmezse (404, boş ya da
+  resim olmayan yanıt) eski sürümden kalan resim de kaldırılır, varsayılan avatar
+  görünür. Servise ulaşılamazsa istek bir kez yeniden denenir; yine olmazsa daha
+  önce servisten alınmış resim korunur, hiç alınmamışsa varsayılan avatara
+  dönülür. Giriş her durumda başarılıdır; neden konteyner log'unda "profil resmi
+  alınamadı" ya da "resim döndürmedi" satırındadır. Adres boşsa ya da kurulumdan kalan gravatar.com
   adresiyse hiçbir istek yapılmaz. Sertifika ayarları LDAP eklentisindeki
   CA/doğrulama ayarlarıdır.
 - Geri dönüş: OAuth2 Temel yeniden açılır, `basic` satırları yerinde duruyor.
