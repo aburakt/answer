@@ -41,6 +41,7 @@ import (
 	usercommon "github.com/apache/answer/internal/service/user_common"
 	"github.com/apache/answer/pkg/converter"
 	"github.com/apache/answer/pkg/obj"
+	"github.com/apache/answer/pkg/trfold"
 	"github.com/apache/answer/pkg/uid"
 	"github.com/segmentfault/pacman/errors"
 	"xorm.io/builder"
@@ -136,12 +137,12 @@ func (sr *searchRepo) SearchContents(ctx context.Context, words []string, tagIDs
 	likeConQ := builder.NewCond()
 	likeConA := builder.NewCond()
 	for _, word := range words {
-		likeConQ = likeConQ.Or(builder.Like{"title", word}).
-			Or(builder.Like{"original_text", word})
+		likeConQ = likeConQ.Or(builder.Like{trfold.SQL("title"), word}).
+			Or(builder.Like{trfold.SQL("original_text"), word})
 		argsQ = append(argsQ, "%"+word+"%")
 		argsQ = append(argsQ, "%"+word+"%")
 
-		likeConA = likeConA.Or(builder.Like{"`answer`.original_text", word})
+		likeConA = likeConA.Or(builder.Like{trfold.SQL("`answer`.original_text"), word})
 		argsA = append(argsA, "%"+word+"%")
 	}
 
@@ -263,8 +264,8 @@ func (sr *searchRepo) SearchQuestions(ctx context.Context, words []string, tagID
 
 	likeConQ := builder.NewCond()
 	for _, word := range words {
-		likeConQ = likeConQ.Or(builder.Like{"title", word}).
-			Or(builder.Like{"original_text", word})
+		likeConQ = likeConQ.Or(builder.Like{trfold.SQL("title"), word}).
+			Or(builder.Like{trfold.SQL("original_text"), word})
 		args = append(args, "%"+word+"%")
 		args = append(args, "%"+word+"%")
 	}
@@ -377,7 +378,7 @@ func (sr *searchRepo) SearchAnswers(ctx context.Context, words []string, tagIDs 
 
 	likeConA := builder.NewCond()
 	for _, word := range words {
-		likeConA = likeConA.Or(builder.Like{"`answer`.original_text", word})
+		likeConA = likeConA.Or(builder.Like{trfold.SQL("`answer`.original_text"), word})
 		args = append(args, "%"+word+"%")
 	}
 
@@ -580,6 +581,8 @@ func addRelevanceField(searchFields, words, fields []string) (res []string, args
 	args = []any{}
 
 	for _, searchField := range searchFields {
+		// ib: same fold as the LIKE conditions, so a match in another case counts.
+		searchField = trfold.SQL(searchField)
 		var (
 			relevance    = "(LENGTH(" + searchField + ") - LENGTH(%s))"
 			replacement  = "REPLACE(%s, ?, '')"
@@ -611,7 +614,8 @@ func addRelevanceField(searchFields, words, fields []string) (res []string, args
 func filterWords(words []string) (res []string) {
 	for _, word := range words {
 		if strings.TrimSpace(word) != "" {
-			res = append(res, word)
+			// ib: folded here once; the columns are folded with trfold.SQL.
+			res = append(res, trfold.Fold(word))
 		}
 	}
 	return

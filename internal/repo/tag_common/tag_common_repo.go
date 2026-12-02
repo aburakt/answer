@@ -30,6 +30,7 @@ import (
 	"github.com/apache/answer/internal/entity"
 	tagcommon "github.com/apache/answer/internal/service/tag_common"
 	"github.com/apache/answer/internal/service/unique"
+	"github.com/apache/answer/pkg/trfold"
 	"github.com/segmentfault/pacman/errors"
 	"xorm.io/builder"
 )
@@ -80,7 +81,8 @@ func (tr *tagCommonRepo) GetTagListByName(ctx context.Context, name string, reco
 	cond := &entity.Tag{}
 	session := tr.data.DB.Context(ctx)
 	if len(name) > 0 {
-		session.Where("slug_name LIKE ? OR display_name LIKE ?", strings.ToLower(name)+"%", name+"%")
+		// ib: case-insensitive, Turkish-aware (see pkg/trfold).
+		session.Where("slug_name LIKE ? OR "+trfold.SQL("display_name")+" LIKE ?", strings.ToLower(name)+"%", trfold.Fold(name)+"%")
 	}
 	var columns []string
 	if recommend {
@@ -182,8 +184,8 @@ func (tr *tagCommonRepo) GetTagPage(ctx context.Context, page, pageSize int, tag
 		search := searchTermForTag(tag.SlugName)
 		mainTagCond := builder.And(
 			builder.Or(
-				builder.Like{"LOWER(slug_name)", search},
-				builder.Like{"LOWER(display_name)", search},
+				builder.Like{trfold.SQL("slug_name"), search},
+				builder.Like{trfold.SQL("display_name"), search},
 			),
 			builder.Eq{"main_tag_id": 0},
 		)
@@ -307,5 +309,6 @@ func (tr *tagCommonRepo) UpdateTagsAttribute(ctx context.Context, tags []string,
 // the columns in the query, is what makes the search case-insensitive: tags are
 // written in lower case, so that is how people type them.
 func searchTermForTag(term string) string {
-	return strings.ToLower(strings.TrimSpace(term))
+	// ib: trfold instead of ToLower, so İ/I/ı and Ş, Ğ, Ü, Ö, Ç match too.
+	return trfold.Fold(strings.TrimSpace(term))
 }
