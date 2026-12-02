@@ -609,3 +609,14 @@ html[data-bs-theme='dark'] .nav-pills {
     transition: none;
   }
 }
+
+// Profil resmi: kare olmayan fotoğraf (servisten gelen vesikalık gibi) "yumurta"
+// görünmesin diye en-boy oranı sabitlenir, resim daireyi doldurup ortadan kırpılır
+// ve flex satırlarında (üst çubuk) daralmaz.
+img.ib-avatar {
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center 20%;
+  flex: none;
+  border-radius: 50% !important;
+}

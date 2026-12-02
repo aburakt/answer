@@ -28,6 +28,7 @@ import {
   Container,
   Form,
   InputGroup,
+  Spinner,
 } from 'react-bootstrap';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -61,7 +62,11 @@ const REASONS = [
 const Index: React.FC = () => {
   const { t } = useTranslation('translation', { keyPrefix: 'login' });
   const [searchParams] = useSearchParams();
-  const { data: connectors } = useGetStartUseOauthConnector();
+  const { data: connectors, error: connectorsError } =
+    useGetStartUseOauthConnector();
+  // ib: giriş yöntemi (ve varsa açık oturum) sorgulanırken boş kart yerine
+  // spinner gösterilir.
+  const checking = !connectors && !connectorsError;
   const ldap = connectors?.find((c) => c.link.endsWith(`/login/${LDAP_SLUG}`));
   const reason = searchParams.get('reason') || 'credentials';
   const [invalid, setInvalid] = useState({
@@ -105,7 +110,20 @@ const Index: React.FC = () => {
             )}
           </Alert>
         )}
-        {ldap ? (
+        {checking && (
+          <div
+            className="d-flex flex-column align-items-center py-4 text-secondary"
+            role="status"
+            aria-live="polite">
+            <Spinner
+              animation="border"
+              variant="secondary"
+              aria-hidden="true"
+            />
+            <div className="small mt-3">{t('ldap.checking')}</div>
+          </div>
+        )}
+        {checking ? null : ldap ? (
           <Form
             noValidate
             method="post"
@@ -174,7 +192,7 @@ const Index: React.FC = () => {
               slug_name="third_party_connector"
               className="mb-5"
             />
-            {connectors && connectors.length === 0 && (
+            {(connectorsError || connectors?.length === 0) && (
               <Alert variant="info">{t('ldap.unavailable')}</Alert>
             )}
           </>

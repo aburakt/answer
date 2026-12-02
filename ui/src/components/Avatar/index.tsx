@@ -61,7 +61,8 @@ const Index: FC<IProps> = ({
       src={url || DefaultAvatar}
       width={size}
       height={size}
-      className={classNames(roundedCls, className)}
+      // ib: her zaman tam daire; kare olmayan resim kırpılarak oturur (ib-theme.scss).
+      className={classNames(roundedCls, className, 'ib-avatar')}
       alt={alt}
     />
   );
