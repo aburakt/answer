@@ -573,17 +573,22 @@ html[data-bs-theme='dark'] .nav-pills {
     white-space: nowrap;
   }
 
+  // Düğme açık menüde sağ kenarda durur (dar halde ikonlarla ortalanır).
   .ib-side-toggle {
-    width: 100%;
+    width: auto;
+    align-self: flex-end;
     margin-bottom: 0.5rem;
     border: 0;
     background: transparent;
-    text-align: left;
     color: var(--bs-secondary-color);
   }
 
   &.ib-side-collapsed {
     align-items: center;
+
+    .ib-side-toggle {
+      align-self: center;
+    }
 
     .nav-link {
       width: 44px;
