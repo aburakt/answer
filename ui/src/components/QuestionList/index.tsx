@@ -135,7 +135,7 @@ const QuestionList: FC<Props> = ({
           </Dropdown>
         </div>
       </div>
-      <ListGroup className="rounded-0">
+      <ListGroup className="rounded-0 ib-q-list">
         {isSkeletonShow ? (
           <QuestionListLoader />
         ) : (
@@ -152,7 +152,7 @@ const QuestionList: FC<Props> = ({
                       pathFactory.questionLanding(li.id, li.url_title),
                     )
                   }
-                  className="py-3 px-2 border-start-0 border-end-0 position-relative pointer">
+                  className="py-3 px-3 position-relative pointer ib-q-card">
                   <div className="d-flex flex-wrap text-secondary small mb-12">
                     <BaseUserCard
                       data={li.operator}

@@ -1200,6 +1200,8 @@ ui:
       review: İnceleme
       bookmark: Yer İşaretleri
       moderation: Moderasyon
+      collapse: Menüyü daralt
+      expand: Menüyü genişlet
     search:
       placeholder: Ara
   footer:

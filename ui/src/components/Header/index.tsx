@@ -29,7 +29,6 @@ import {
   loggedUserInfoStore,
   siteInfoStore,
   brandingStore,
-  loginSettingStore,
   themeSettingStore,
   sideNavStore,
 } from '@/stores';
@@ -49,7 +48,6 @@ const Header: FC = () => {
   const { t } = useTranslation();
   const siteInfo = siteInfoStore((state) => state.siteInfo);
   const brandingInfo = brandingStore((state) => state.branding);
-  const loginSetting = loginSettingStore((state) => state.login);
   const { updateReview } = sideNavStore();
   const { data: redDot } = useQueryNotificationStatus();
   const [showMobileSideNav, setShowMobileSideNav] = useState(false);
@@ -218,27 +216,18 @@ const Header: FC = () => {
             <NavItems redDot={redDot} userInfo={user} logOut={handleLogout} />
           </Nav>
         ) : (
-          <>
-            <Link
-              className={classnames('me-2 btn btn-link', {
-                'link-light': navbarStyle === 'theme-dark',
-                'link-primary': navbarStyle !== 'theme-dark',
-              })}
-              onClick={() => floppyNavigation.storageLoginRedirect()}
-              to={userCenter.getLoginUrl()}>
-              {t('btns.login')}
-            </Link>
-            {loginSetting.allow_new_registrations && (
-              <Link
-                className={classnames(
-                  'btn',
-                  navbarStyle === 'theme-dark' ? 'btn-light' : 'btn-primary',
-                )}
-                to={userCenter.getSignUpUrl()}>
-                {t('btns.signup')}
-              </Link>
+          // ib: kayıt kurum hesabıyla girişte kendiliğinden olur; üst çubukta
+          // yalnız vurgulu "Giriş yap" düğmesi kalır.
+          <Link
+            className={classnames(
+              'btn d-inline-flex align-items-center text-nowrap',
+              navbarStyle === 'theme-dark' ? 'btn-light' : 'btn-primary',
             )}
-          </>
+            onClick={() => floppyNavigation.storageLoginRedirect()}
+            to={userCenter.getLoginUrl()}>
+            <Icon name="box-arrow-in-right" className="me-2 lh-1" />
+            <span>{t('btns.login')}</span>
+          </Link>
         )}
       </div>
 
