@@ -32,6 +32,7 @@ import (
 	"github.com/apache/answer/internal/entity"
 	"github.com/apache/answer/internal/service/auth"
 	"github.com/apache/answer/internal/service/user_admin"
+	"github.com/apache/answer/pkg/trfold"
 	"github.com/segmentfault/pacman/errors"
 	"github.com/segmentfault/pacman/log"
 )
@@ -163,8 +164,9 @@ func (ur *userAdminRepo) GetUserPage(ctx context.Context, page, pageSize int, us
 
 	if len(usernameOrDisplayName) > 0 {
 		session.And(builder.Or(
-			builder.Like{"`user`.username", usernameOrDisplayName},
-			builder.Like{"`user`.display_name", usernameOrDisplayName},
+			// ib: case-insensitive, Turkish-aware (see pkg/trfold).
+			builder.Like{trfold.SQL("`user`.username"), trfold.Fold(usernameOrDisplayName)},
+			builder.Like{trfold.SQL("`user`.display_name"), trfold.Fold(usernameOrDisplayName)},
 		))
 	}
 	if isStaff {

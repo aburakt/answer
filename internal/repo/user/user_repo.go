@@ -30,6 +30,7 @@ import (
 	"github.com/apache/answer/internal/schema"
 	usercommon "github.com/apache/answer/internal/service/user_common"
 	"github.com/apache/answer/pkg/converter"
+	"github.com/apache/answer/pkg/trfold"
 	"github.com/apache/answer/plugin"
 	"github.com/segmentfault/pacman/errors"
 	"github.com/segmentfault/pacman/log"
@@ -265,7 +266,8 @@ func (ur *userRepo) SearchUserListByName(ctx context.Context, name string, limit
 		session.Join("INNER", "user_role_rel", "`user`.id = `user_role_rel`.user_id AND `user_role_rel`.role_id > 1")
 	}
 	session.Where("status = ?", entity.UserStatusAvailable)
-	session.Where("username LIKE ? OR display_name LIKE ?", strings.ToLower(name)+"%", name+"%")
+	// ib: case-insensitive, Turkish-aware (see pkg/trfold).
+	session.Where("username LIKE ? OR "+trfold.SQL("display_name")+" LIKE ?", strings.ToLower(name)+"%", trfold.Fold(name)+"%")
 	session.OrderBy("username ASC, `user`.id DESC")
 	session.Limit(limit)
 	err = session.Find(&userList)

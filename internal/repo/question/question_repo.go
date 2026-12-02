@@ -37,6 +37,7 @@ import (
 	questioncommon "github.com/apache/answer/internal/service/question_common"
 	"github.com/apache/answer/internal/service/unique"
 	"github.com/apache/answer/pkg/htmltext"
+	"github.com/apache/answer/pkg/trfold"
 	"github.com/apache/answer/pkg/uid"
 	"github.com/apache/answer/plugin"
 	"github.com/segmentfault/pacman/errors"
@@ -557,8 +558,9 @@ func (qr *questionRepo) AdminQuestionPage(ctx context.Context, search *schema.Ad
 				"id": id,
 			})
 		} else {
+			// ib: case-insensitive, Turkish-aware (see pkg/trfold).
 			session.And(builder.Like{
-				"title", search.Query,
+				trfold.SQL("title"), trfold.Fold(search.Query),
 			})
 		}
 	}
