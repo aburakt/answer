@@ -20,40 +20,18 @@
 package middleware
 
 import (
-	"strings"
-
 	"github.com/apache/answer/internal/base/constant"
-	"github.com/apache/answer/internal/base/translator"
 	"github.com/gin-gonic/gin"
 	"github.com/segmentfault/pacman/i18n"
-	"golang.org/x/text/language"
 )
 
-const maxAcceptLanguageLength = 256
-
-// ExtractAndSetAcceptLanguage extract accept language from header and set to context
+// ExtractAndSetAcceptLanguage sets the request language.
+//
+// ib: the forum is Turkish only, so the browser's Accept-Language is ignored:
+// with an English browser, error messages and server-rendered pages used to
+// come back in English. Must match IbLanguage in internal/migrations.
 func ExtractAndSetAcceptLanguage(ctx *gin.Context) {
-	// The language of our front-end configuration, like en_US
-	acceptLanguage := ctx.GetHeader(constant.AcceptLanguageFlag)
-	if len(acceptLanguage) > maxAcceptLanguageLength {
-		ctx.Set(constant.AcceptLanguageFlag, i18n.LanguageEnglish)
-		return
-	}
-	tag, _, err := language.ParseAcceptLanguage(acceptLanguage)
-	if err != nil || len(tag) == 0 {
-		ctx.Set(constant.AcceptLanguageFlag, i18n.LanguageEnglish)
-		return
-	}
-
-	acceptLang := strings.ReplaceAll(tag[0].String(), "-", "_")
-
-	for _, option := range translator.LanguageOptions {
-		if option.Value == acceptLang {
-			ctx.Set(constant.AcceptLanguageFlag, i18n.Language(acceptLang))
-			return
-		}
-	}
-
-	// default language
-	ctx.Set(constant.AcceptLanguageFlag, i18n.LanguageEnglish)
+	ctx.Set(constant.AcceptLanguageFlag, ibLanguage)
 }
+
+const ibLanguage = i18n.Language("tr_TR")

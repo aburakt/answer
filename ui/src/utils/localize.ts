@@ -30,7 +30,6 @@ import {
   themeSettingStore,
 } from '@/stores';
 import {
-  CURRENT_LANG_STORAGE_KEY,
   DEFAULT_LANG,
   LANG_RESOURCE_STORAGE_KEY,
   DEFAULT_THEME,
@@ -109,18 +108,10 @@ const addI18nResource = async (langName) => {
   }
 };
 
-export const getCurrentLang = () => {
-  const loggedUser = loggedUserInfoStore.getState().user;
-  const adminInterface = interfaceStore.getState().interface;
-  const fallbackLang = Storage.get(CURRENT_LANG_STORAGE_KEY) || DEFAULT_LANG;
-  let currentLang = loggedUser.language;
-  // `default` mean use language value from admin interface
-  if (/default/i.test(currentLang)) {
-    currentLang = adminInterface.language;
-  }
-  currentLang ||= fallbackLang;
-  return currentLang;
-};
+// ib: the interface is always Turkish. A stored user preference, the admin
+// setting or a value cached by an older version used to switch some users to
+// English; tr_TR is also the only complete translation.
+export const getCurrentLang = () => DEFAULT_LANG;
 
 export const getCurrentTheme = () => {
   const loggedUser = loggedUserInfoStore.getState().user;

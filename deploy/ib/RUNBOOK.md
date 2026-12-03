@@ -127,6 +127,10 @@ yeni imaj `docker compose up` ile değil, adım adım başlatılır.
   değişirse sonraki girişte güncellenir. Görünen ad da LDAP'taki addır ve her
   girişte eşitlenir. Yönetici dışındaki kullanıcı kendi kullanıcı adını, görünen
   adını ve profil resmini değiştiremez (sunucu isteği yok sayar).
+- Arayüz dili: herkes için Türkçe. Tarayıcı dili, kullanıcının eski dil tercihi ve
+  yönetici ayarı dikkate alınmaz; kullanıcı ayarlarında dil seçimi yoktur. Her
+  `answer upgrade`'de site dili tr_TR yapılır ve kullanıcıların kayıtlı dil
+  tercihi temizlenir (e-posta ve bildirimler de Türkçe gider).
 - Profil resmi: Yönetim > Kullanıcılar > Ayarlar'daki "Profil resmi servisi
   adresi" doluysa her girişte `GET <adres>/<sicil>` ile alınır (kimlik bilgisi
   gönderilmez). Yanıt ham resim, base64 metin ya da içinde base64 resim olan JSON

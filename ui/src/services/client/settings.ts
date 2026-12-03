@@ -33,8 +33,8 @@ export const getLanguageOptions = () => {
 };
 
 interface userSettingInterface {
-  language: '';
-  color_scheme: '';
+  language: string;
+  color_scheme: string;
 }
 export const updateUserInterface = (data: userSettingInterface) => {
   return request.put('/answer/api/v1/user/interface', data);

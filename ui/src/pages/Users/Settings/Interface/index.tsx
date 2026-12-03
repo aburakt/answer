@@ -17,10 +17,10 @@
  * under the License.
  */
 
-import React, { useEffect, useState, FormEvent } from 'react';
+import React, { useState, FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { LangsType, FormDataType } from '@/common/interface';
+import type { FormDataType } from '@/common/interface';
 import { useToast } from '@/hooks';
 import { updateUserInterface } from '@/services';
 import { localize } from '@/utils';
@@ -33,13 +33,7 @@ const Index = () => {
   });
   const loggedUserInfo = loggedUserInfoStore.getState().user;
   const toast = useToast();
-  const [langs, setLangs] = useState<LangsType[]>();
   const [formData, setFormData] = useState<FormDataType>({
-    language: {
-      value: loggedUserInfo.language,
-      isInvalid: false,
-      errorMsg: '',
-    },
     color_scheme: {
       value: loggedUserInfo.color_scheme || 'default',
       isInvalid: false,
@@ -49,14 +43,6 @@ const Index = () => {
   const schema: JSONSchema = {
     title: t('heading'),
     properties: {
-      language: {
-        type: 'string',
-        title: t('lang.label'),
-        description: t('lang.text'),
-        enum: langs?.map((_) => _.value),
-        enumNames: langs?.map((_) => _.label),
-        default: loggedUserInfo.language,
-      },
       color_scheme: {
         type: 'string',
         title: t('color_scheme.label', { keyPrefix: 'admin.themes' }),
@@ -72,25 +58,11 @@ const Index = () => {
     },
   };
 
+  // ib: dil seçimi yok, arayüz her zaman Türkçe (utils/localize.ts).
   const uiSchema: UISchema = {
-    language: {
-      'ui:widget': 'select',
-    },
     color_scheme: {
       'ui:widget': 'select',
     },
-  };
-
-  const getLangs = async () => {
-    const res: LangsType[] = await localize.loadLanguageOptions();
-    setFormData({
-      ...formData,
-      language: {
-        ...formData.language,
-        value: loggedUserInfo.language || res[0].value,
-      },
-    });
-    setLangs(res);
   };
 
   const handleOnChange = (d) => {
@@ -99,7 +71,7 @@ const Index = () => {
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     const params = {
-      language: formData.language.value,
+      language: 'Default',
       color_scheme: formData.color_scheme.value,
     };
     updateUserInterface(params).then(() => {
@@ -116,9 +88,6 @@ const Index = () => {
     });
   };
 
-  useEffect(() => {
-    getLangs();
-  }, []);
   return (
     <>
       <h3 className="mb-4">{t('heading')}</h3>
