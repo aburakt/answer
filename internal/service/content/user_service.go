@@ -504,6 +504,8 @@ func (us *UserService) formatUserInfoForUpdateInfo(
 
 // UserUpdateInterface update user interface
 func (us *UserService) UserUpdateInterface(ctx context.Context, req *schema.UpdateUserInterfaceRequest) (err error) {
+	// ib: users cannot pick a language; empty means the site's (tr_TR).
+	req.Language = ""
 	return us.userRepo.UpdateUserInterface(ctx, req.UserId, req.Language, req.ColorScheme)
 }
 

@@ -197,6 +197,8 @@ func Migrate(debug bool, dbConf *data.Database, cacheConf *data.CacheConf, upgra
 	// ib: runs on every start (the entrypoint calls `answer upgrade`), so a new
 	// image shows the fork's badge icons without a manual SQL step.
 	syncIbBadgeIcons(engine)
+	// ib: Turkish for everyone (see ib_language.go).
+	syncIbLanguage(engine)
 	if cache != nil {
 		cacheCleanup()
 	}

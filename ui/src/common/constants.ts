@@ -18,7 +18,8 @@
  */
 
 export const DEFAULT_SITE_NAME = 'Answer';
-export const DEFAULT_LANG = 'en_US';
+// ib: the forum is Turkish only (see getCurrentLang).
+export const DEFAULT_LANG = 'tr_TR';
 export const CURRENT_LANG_STORAGE_KEY = '_a_lang_';
 export const LANG_RESOURCE_STORAGE_KEY = '_a_lang_r_';
 export const LOGGED_TOKEN_STORAGE_KEY = '_a_ltk_';
