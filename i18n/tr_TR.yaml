@@ -1433,6 +1433,7 @@ ui:
     add: Kişi ekle
     search: Kişi ara
   question_detail:
+    best_answer: En iyi cevap
     action: Eylem
     created: Oluşturuldu
     Asked: Soruldu

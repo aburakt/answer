@@ -114,10 +114,39 @@ func photoURL(base, sicil string) string {
 //
 // Servis ayarlı değilse boş döner ve kayıtlı resme dokunulmaz.
 func (c *Connector) avatarFor(ctx context.Context, cfg Config, base, sicil string) string {
+	path, err := c.photoFor(ctx, cfg, base, sicil)
+	if err == nil {
+		if path == AvatarDefault {
+			log.Infof("ib-ldap: %s için resim servisi resim döndürmedi", maskSicil(sicil))
+		}
+		return path
+	}
+	log.Warnf("ib-ldap: %s için profil resmi alınamadı: %v", maskSicil(sicil), redact(err, sicil))
+	if stored := c.storedPath(ctx, c.operator(), sicil); stored != "" {
+		return stored
+	}
+	return AvatarDefault
+}
+
+// IbRefreshPhoto çekirdeğin toplu güncellemesi içindir (Yönetim > Kullanıcılar >
+// Ayarlar'da adres kaydedilince bütün kullanıcılar için çağrılır). Yanıtlar:
+// yol (resim alındı), AvatarDefault (servis "resim yok" dedi), "" (servis ayarlı
+// değil). Servise ulaşılamazsa hata döner; çağıran kullanıcının resmine dokunmaz.
+func (c *Connector) IbRefreshPhoto(ctx context.Context, base, sicil string) (string, error) {
+	path, err := c.photoFor(ctx, c.cfg(), base, sicil)
+	if err != nil {
+		return "", redact(err, sicil)
+	}
+	return path, nil
+}
+
+// photoFor resmi alır ve saklar; servise ulaşılamazsa (bir kez yeniden
+// denendikten sonra) ya da resim saklanamazsa hata döner.
+func (c *Connector) photoFor(ctx context.Context, cfg Config, base, sicil string) (string, error) {
 	kv := c.operator()
 	target := photoURL(base, sicil)
 	if target == "" || kv == nil || sicil == "" {
-		return ""
+		return "", nil
 	}
 	client := c.httpClient(cfg)
 	var (
@@ -132,27 +161,18 @@ func (c *Connector) avatarFor(ctx context.Context, cfg Config, base, sicil strin
 		}
 	}
 	if err != nil {
-		log.Warnf("ib-ldap: %s için profil resmi alınamadı: %v", maskSicil(sicil), redact(err, sicil))
-		if path := c.storedPath(ctx, kv, sicil); path != "" {
-			return path
-		}
-		return AvatarDefault
+		return "", err
 	}
 	if len(data) == 0 {
-		log.Infof("ib-ldap: %s için resim servisi resim döndürmedi", maskSicil(sicil))
-		return AvatarDefault
+		return AvatarDefault, nil
 	}
 	sum := sha256.Sum256(data)
 	photo := storedPhoto{Type: contentType, Hash: hex.EncodeToString(sum[:8]), Data: base64.StdEncoding.EncodeToString(data)}
 	value, _ := json.Marshal(photo)
 	if err := kv.Set(ctx, plugin.KVParams{Group: photoGroup, Key: sicil, Value: string(value)}); err != nil {
-		log.Warnf("ib-ldap: %s için profil resmi saklanamadı: %v", maskSicil(sicil), err)
-		if path := c.storedPath(ctx, kv, sicil); path != "" {
-			return path
-		}
-		return AvatarDefault
+		return "", fmt.Errorf("resim saklanamadı: %w", err)
 	}
-	return photoPath + sicil + "-" + photo.Hash
+	return photoPath + sicil + "-" + photo.Hash, nil
 }
 
 // fetchOnce tek denemeyi kendi zaman aşımıyla yapar.
