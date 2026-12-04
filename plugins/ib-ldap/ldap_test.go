@@ -486,3 +486,30 @@ func TestPhotoEncodings(t *testing.T) {
 		}
 	}
 }
+
+// Toplu güncellemede servise ulaşılamaması hata olarak döner (çağıran resme
+// dokunmaz); "resim yok" ise AvatarDefault, ayarsız adres boş yol.
+func TestIbRefreshPhoto(t *testing.T) {
+	srv, _ := fakePhotos(t, pngBytes)
+	c := New()
+	c.kv = memStore{}
+
+	path, err := c.IbRefreshPhoto(context.Background(), srv.URL+"/foto", "1234567")
+	if err != nil || !strings.HasPrefix(path, photoPath+"1234567-") {
+		t.Fatalf("resim alınmadı: %q, %v", path, err)
+	}
+	if got, err := c.IbRefreshPhoto(context.Background(), srv.URL+"/foto", "7654321"); err != nil || got != AvatarDefault {
+		t.Errorf("resmi olmayan sicil: %q, %v", got, err)
+	}
+	if got, err := c.IbRefreshPhoto(context.Background(), "", "1234567"); err != nil || got != "" {
+		t.Errorf("ayarsız adres: %q, %v", got, err)
+	}
+	srv.Close()
+	got, err := c.IbRefreshPhoto(context.Background(), srv.URL+"/foto", "1234567")
+	if err == nil || got != "" {
+		t.Errorf("kapalı servis: %q, %v", got, err)
+	}
+	if err != nil && strings.Contains(err.Error(), "1234567") {
+		t.Errorf("hata metni sicili içeriyor: %v", err)
+	}
+}

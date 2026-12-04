@@ -1458,6 +1458,7 @@ ui:
     add: Add people
     search: Search people
   question_detail:
+    best_answer: Best answer
     action: Action
     created: Created
     Asked: Asked

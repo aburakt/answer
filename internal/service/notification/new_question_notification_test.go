@@ -754,6 +754,11 @@ func (p *newQuestionNotificationTestPlugin) setChannels(
 
 type newQuestionNotificationTestUserExternalLoginRepo struct{}
 
+func (newQuestionNotificationTestUserExternalLoginRepo) ListByProvider(
+	context.Context, string) ([]*entity.UserExternalLogin, error) {
+	return nil, nil
+}
+
 func (newQuestionNotificationTestUserExternalLoginRepo) AddUserExternalLogin(
 	context.Context, *entity.UserExternalLogin) error {
 	return nil

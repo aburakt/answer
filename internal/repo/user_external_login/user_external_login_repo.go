@@ -95,6 +95,18 @@ func (ur *userExternalLoginRepo) GetUserExternalLoginList(ctx context.Context, u
 	return
 }
 
+// ListByProvider lists every login of one provider.
+// ib: used by the bulk photo refresh.
+func (ur *userExternalLoginRepo) ListByProvider(ctx context.Context, provider string) (
+	resp []*entity.UserExternalLogin, err error) {
+	resp = make([]*entity.UserExternalLogin, 0)
+	err = ur.data.DB.Context(ctx).Where("provider = ?", provider).OrderBy("id ASC").Find(&resp)
+	if err != nil {
+		err = errors.InternalServer(reason.DatabaseError).WithError(err).WithStack()
+	}
+	return
+}
+
 // DeleteUserExternalLogin delete external user login info
 func (ur *userExternalLoginRepo) DeleteUserExternalLogin(ctx context.Context, userID, externalID string) (err error) {
 	cond := &entity.UserExternalLogin{}

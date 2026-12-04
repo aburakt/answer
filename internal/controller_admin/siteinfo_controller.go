@@ -27,19 +27,23 @@ import (
 	"github.com/apache/answer/internal/base/middleware"
 	"github.com/apache/answer/internal/schema"
 	"github.com/apache/answer/internal/service/siteinfo"
+	"github.com/apache/answer/internal/service/user_external_login"
 	"github.com/gin-gonic/gin"
 	"github.com/segmentfault/pacman/log"
 )
 
 // SiteInfoController site info controller
 type SiteInfoController struct {
-	siteInfoService *siteinfo.SiteInfoService
+	siteInfoService          *siteinfo.SiteInfoService
+	userExternalLoginService *user_external_login.UserExternalLoginService
 }
 
 // NewSiteInfoController new site info controller
-func NewSiteInfoController(siteInfoService *siteinfo.SiteInfoService) *SiteInfoController {
+func NewSiteInfoController(siteInfoService *siteinfo.SiteInfoService,
+	userExternalLoginService *user_external_login.UserExternalLoginService) *SiteInfoController {
 	return &SiteInfoController{
-		siteInfoService: siteInfoService,
+		siteInfoService:          siteInfoService,
+		userExternalLoginService: userExternalLoginService,
 	}
 }
 
@@ -328,6 +332,11 @@ func (sc *SiteInfoController) UpdateUsersSettings(ctx *gin.Context) {
 		return
 	}
 	err := sc.siteInfoService.SaveSiteUsersSettings(ctx, req)
+	// ib: the "Profile photo service address" field reuses gravatar_base_url;
+	// saving it refreshes every directory user's photo in the background.
+	if err == nil && sc.userExternalLoginService.IbRefreshPhotos(req.GravatarBaseURL) {
+		log.Info("ib: photo refresh started after users settings were saved")
+	}
 	handler.HandleResponse(ctx, err, nil)
 }
 

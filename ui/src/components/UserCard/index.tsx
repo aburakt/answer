@@ -87,13 +87,11 @@ const Index: FC<Props> = ({
           />
         </>
       )}
+      {/* ib: ad tam görünür (eskiden 100px'te "..." ile kesiliyordu). */}
       <div className="small text-secondary d-flex flex-column">
         <div className="me-1 me-md-0 d-flex align-items-center">
           {data?.status !== 'deleted' ? (
-            <Link
-              to={`/users/${data?.username}`}
-              className="me-1 text-break name-ellipsis"
-              style={{ maxWidth: '100px' }}>
+            <Link to={`/users/${data?.username}`} className="me-1 text-break">
               {data?.display_name}
             </Link>
           ) : (

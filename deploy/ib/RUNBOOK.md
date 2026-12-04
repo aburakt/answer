@@ -140,7 +140,12 @@ yeni imaj `docker compose up` ile değil, adım adım başlatılır.
   görünür. Servise ulaşılamazsa istek bir kez yeniden denenir; yine olmazsa daha
   önce servisten alınmış resim korunur, hiç alınmamışsa varsayılan avatara
   dönülür. Giriş her durumda başarılıdır; neden konteyner log'unda "profil resmi
-  alınamadı" ya da "resim döndürmedi" satırındadır. Adres boşsa ya da kurulumdan kalan gravatar.com
+  alınamadı" ya da "resim döndürmedi" satırındadır.
+  Adres kaydedildiğinde (Yönetim > Kullanıcılar > Ayarlar > Kaydet) kurum
+  hesabıyla giren bütün kullanıcıların resmi arka planda aynı kurallarla
+  yeniden alınır; kimsenin tekrar giriş yapması gerekmez. Servise üst üste 5
+  kez ulaşılamazsa iş durur ve kalan kullanıcıların resmine dokunulmaz. İlerleme
+  log'da "ib: photo refresh" satırlarındadır. Adres boşsa ya da kurulumdan kalan gravatar.com
   adresiyse hiçbir istek yapılmaz. Sertifika ayarları LDAP eklentisindeki
   CA/doğrulama ayarlarıdır.
 - Geri dönüş: OAuth2 Temel yeniden açılır, `basic` satırları yerinde duruyor.
