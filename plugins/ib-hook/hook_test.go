@@ -86,12 +86,12 @@ func setup(t *testing.T) (*Hook, *fakeContent, *gin.Engine) {
 	h := New()
 	h.now = func() time.Time { return now }
 	h.getenv = func(k string) string {
-		if k == "ANSWER_HOOK_SECRET_KILAVUZ" {
+		if k == "ANSWER_HOOK_SECRET_ISAK" {
 			return "whsec_" + base64.StdEncoding.EncodeToString([]byte("gizli"))
 		}
 		return ""
 	}
-	if err := h.ConfigReceiver([]byte(`{"sources":"[{\"id\":\"kilavuz\",\"bot_email\":\"bot@x\",\"tags\":[\"kilavuz\"]}]"}`)); err != nil {
+	if err := h.ConfigReceiver([]byte(`{"sources":"[{\"id\":\"isak\",\"bot_email\":\"bot@x\",\"tags\":[\"isak\"]}]"}`)); err != nil {
 		t.Fatal(err)
 	}
 	fc := &fakeContent{}
@@ -120,30 +120,30 @@ func TestUpsertLifecycle(t *testing.T) {
 	key := []byte("gizli")
 	up := func(v int) string {
 		return `{"type":"topic.upsert","ref":"training:abc","version":` + strconv.Itoa(v) +
-			`,"title":"İlk yardım eğitimi","content":"İçerik","url":"https://kilavuz/t/abc"}`
+			`,"title":"İlk yardım eğitimi","content":"İçerik","url":"https://isak/t/abc"}`
 	}
-	if w := send(r, "kilavuz", "m1", up(1), key, now); w.Code != 200 || fc.created != 1 {
+	if w := send(r, "isak", "m1", up(1), key, now); w.Code != 200 || fc.created != 1 {
 		t.Fatalf("ilk: %d %s", w.Code, w.Body)
 	}
 	// Aynı mesaj tekrar: yeni konu açılmaz.
-	if w := send(r, "kilavuz", "m1", up(1), key, now); w.Code != 200 || fc.created != 1 {
+	if w := send(r, "isak", "m1", up(1), key, now); w.Code != 200 || fc.created != 1 {
 		t.Fatalf("tekrar: %d", w.Code)
 	}
 	// Aynı sürüm farklı id ile: yok sayılır.
-	send(r, "kilavuz", "m2", up(1), key, now)
+	send(r, "isak", "m2", up(1), key, now)
 	if fc.updated != 0 {
 		t.Fatal("aynı sürüm güncellememeli")
 	}
-	send(r, "kilavuz", "m3", up(2), key, now)
+	send(r, "isak", "m3", up(2), key, now)
 	if fc.updated != 1 {
 		t.Fatal("yeni sürüm güncellemeli")
 	}
-	send(r, "kilavuz", "m4", `{"type":"topic.close","ref":"training:abc","message":"Yayından kalktı"}`, key, now)
-	send(r, "kilavuz", "m5", up(3), key, now)
+	send(r, "isak", "m4", `{"type":"topic.close","ref":"training:abc","message":"Yayından kalktı"}`, key, now)
+	send(r, "isak", "m5", up(3), key, now)
 	if fc.closed != 1 || fc.reopened != 1 || fc.updated != 2 {
 		t.Fatalf("kapat/aç: %+v", fc)
 	}
-	req := httptest.NewRequest("GET", "/answer/api/v1/hooks/kilavuz/topics/training:abc", nil)
+	req := httptest.NewRequest("GET", "/answer/api/v1/hooks/isak/topics/training:abc", nil)
 	w := httptest.NewRecorder()
 	r.ServeHTTP(w, req)
 	if w.Code != http.StatusFound || !strings.HasSuffix(w.Header().Get("Location"), "/questions/Q1") {
@@ -157,13 +157,13 @@ func TestRejects(t *testing.T) {
 	// Kaynak tanımlı, secret yok: kurulum eksiği, 503 ile yeniden denenir.
 	env := h.getenv
 	h.getenv = func(string) string { return "" }
-	if w := send(r, "kilavuz", "s1", ok, []byte("gizli"), now); w.Code != 503 {
+	if w := send(r, "isak", "s1", ok, []byte("gizli"), now); w.Code != 503 {
 		t.Fatalf("secret yok: %d", w.Code)
 	}
 	h.getenv = env
 	cases := map[string]*httptest.ResponseRecorder{
-		"yanlış secret":     send(r, "kilavuz", "a1", ok, []byte("yanlis"), now),
-		"eski damga":        send(r, "kilavuz", "a2", ok, []byte("gizli"), now.Add(-10*time.Minute)),
+		"yanlış secret":     send(r, "isak", "a1", ok, []byte("yanlis"), now),
+		"eski damga":        send(r, "isak", "a2", ok, []byte("gizli"), now.Add(-10*time.Minute)),
 		"bilinmeyen kaynak": send(r, "baska", "a3", ok, []byte("gizli"), now),
 	}
 	want := map[string]int{"yanlış secret": 401, "eski damga": 401, "bilinmeyen kaynak": 404}
@@ -177,16 +177,16 @@ func TestRejects(t *testing.T) {
 	}
 	// Yazma hatası: aynı webhook-id ile tekrar denenebilmeli.
 	fc.fail = true
-	if w := send(r, "kilavuz", "b1", ok, []byte("gizli"), now); w.Code != 422 {
+	if w := send(r, "isak", "b1", ok, []byte("gizli"), now); w.Code != 422 {
 		t.Fatalf("hata: %d", w.Code)
 	}
 	fc.fail = false
-	if w := send(r, "kilavuz", "b1", ok, []byte("gizli"), now); w.Code != 200 || fc.created != 1 {
+	if w := send(r, "isak", "b1", ok, []byte("gizli"), now); w.Code != 200 || fc.created != 1 {
 		t.Fatalf("yeniden deneme: %d", w.Code)
 	}
 	// Eklenti kapalıyken 503: gönderen yeniden dener.
 	plugin.StatusManager.Enable(slugName, false)
-	if w := send(r, "kilavuz", "c1", ok, []byte("gizli"), now); w.Code != 503 {
+	if w := send(r, "isak", "c1", ok, []byte("gizli"), now); w.Code != 503 {
 		t.Fatalf("kapalı: %d", w.Code)
 	}
 }
