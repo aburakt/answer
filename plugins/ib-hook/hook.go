@@ -209,7 +209,7 @@ func fail(c *gin.Context, status int, msg string) {
 func (h *Hook) receive(c *gin.Context) {
 	// Agent rotaları eklenti kapalıyken de bağlı kalır; kontrol burada.
 	if !plugin.StatusManager.IsEnabled(slugName) {
-		// 503: gönderen (Kılavuz) 5xx'i yeniden dener, 404'te olayı bırakır.
+		// 503: gönderen (İSAK) 5xx'i yeniden dener, 404'te olayı bırakır.
 		fail(c, http.StatusServiceUnavailable, "hook eklentisi kapalı")
 		return
 	}

@@ -83,11 +83,11 @@ yeni imaj `docker compose up` ile değil, adım adım başlatılır.
     kendiliğinden açılır (kayıt kapalı olsa da).
 11. **Dil.** Admin > Arayüz > Dil `Türkçe` seçilir. Tarayıcısı Türkçe olanlar
     zaten Türkçe görür; bu, varsayılanı da Türkçe yapar.
-12. **Bot hesabı.** Kılavuz konularını açan hesap (ör. `kilavuz-bot@egmidb.gov.tr`)
+12. **Bot hesabı.** İSAK konularını açan hesap (ör. `isak-bot@egmidb.gov.tr`)
     Admin > Kullanıcılar'dan yerel hesap olarak açılır; LDAP'ta olması gerekmez,
     login olmaz.
     Hook kaynağındaki `bot_email` bu hesabın e-postasıyla aynı olmalı; hesap yoksa
-    plugin 422 döner ve Kılavuz o olayı yeniden denemez.
+    plugin 422 döner ve İSAK o olayı yeniden denemez.
 13. **Hook kaynakları.** Admin > Eklentiler > Hook geçidi açılır, kaynaklar girilir,
     `ANSWER_HOOK_SECRET_<ID>` değerleri `.env`'e konur, `docker compose up -d`.
 
