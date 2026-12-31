@@ -157,7 +157,8 @@ func (as *ActivityService) GetObjectTimeline(ctx context.Context, req *schema.Ge
 			}
 		}
 
-		item.Comment = as.getTimelineActivityComment(ctx, item.ObjectID, item.ObjectType, item.ActivityType, item.RevisionID)
+		// ib: the close reason is stored under the long ID, item.ObjectID may be the short one.
+		item.Comment = as.getTimelineActivityComment(ctx, act.ObjectID, item.ObjectType, item.ActivityType, item.RevisionID)
 		resp.Timeline = append(resp.Timeline, item)
 	}
 	as.formatTimelineUserInfo(ctx, resp.Timeline)

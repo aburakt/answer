@@ -31,6 +31,7 @@ import (
 	tagcommon "github.com/apache/answer/internal/service/tag_common"
 	"github.com/apache/answer/pkg/checker"
 	"github.com/apache/answer/pkg/obj"
+	"github.com/apache/answer/pkg/uid"
 	"github.com/segmentfault/pacman/errors"
 )
 
@@ -60,6 +61,8 @@ func NewObjService(
 	}
 }
 func (os *ObjService) GetUnreviewedRevisionInfo(ctx context.Context, objectID string) (objInfo *schema.UnreviewedRevisionInfoInfo, err error) {
+	// ib: with short links on, repositories return short IDs (e.g. an answer's QuestionID); the type is read from the long ID.
+	objectID = uid.DeShortID(objectID)
 	objectType, err := obj.GetObjectTypeStrByObjectID(objectID)
 	if err != nil {
 		return nil, err
@@ -186,6 +189,8 @@ func (os *ObjService) GetUnreviewedRevisionInfo(ctx context.Context, objectID st
 
 // GetInfo get object simple information
 func (os *ObjService) GetInfo(ctx context.Context, objectID string) (objInfo *schema.SimpleObjectInfo, err error) {
+	// ib: with short links on, repositories return short IDs (e.g. an answer's QuestionID); the type is read from the long ID.
+	objectID = uid.DeShortID(objectID)
 	objectType, err := obj.GetObjectTypeStrByObjectID(objectID)
 	if err != nil {
 		return nil, err
